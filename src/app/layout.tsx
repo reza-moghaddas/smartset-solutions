@@ -45,11 +45,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <ul className="space-y-4 text-sm">
                   <li className="flex items-center gap-3">
                     <Mail className="w-4 h-4 text-blue-500" />
-                    <span>hello@smartsetsolutions.net</span>
+                    <span>reza.moghaddas@smartsetsolutions.net</span>
                   </li>
                   <li className="flex items-center gap-3">
                     <Phone className="w-4 h-4 text-blue-500" />
-                    <span>1 (800) 555-0199</span>
+                    <span>1 (604) 721-7497</span>
                   </li>
                   <li className="flex flex-start gap-3">
                     <MapPin className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
