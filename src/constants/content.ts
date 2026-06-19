@@ -1,10 +1,13 @@
 import { Briefcase, Home, UserCheck } from 'lucide-react';
 
+//define a dynamic route prefix
+export const ROUTE_PREFIX = '/pages';
+
 export const NAV_LINKS = [
-  { label: 'Home', href: '/' },
-  { label: 'For Businesses', href: '#business' },
-  { label: 'For Homes', href: '#home' },
-  { label: 'For People', href: '#people' },
+  { label: 'Home', href: `${ROUTE_PREFIX}/homepage` },
+  { label: 'For Businesses', href: `${ROUTE_PREFIX}/business` },
+  { label: 'For Homes', href: `${ROUTE_PREFIX}/homes` },
+  { label: 'For People', href: `${ROUTE_PREFIX}/people` },
   { label: 'Contact', href: '#contact' },
 ];
 
