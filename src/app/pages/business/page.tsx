@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Shield, Server, MonitorPlay, Zap } from 'lucide-react';
 
@@ -116,9 +117,9 @@ export default function BusinessPage() {
       <section className="py-24 text-center max-w-4xl mx-auto px-4">
         <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">Ready to upgrade your infrastructure?</h2>
         <p className="text-gray-600 mb-10 text-lg">Book a free on-site consultation to discuss your specific corporate requirements.</p>
-        <a href="/#contact" className="inline-block bg-gray-900 hover:bg-blue-600 text-white font-medium px-10 py-4 rounded-2xl shadow-xl hover:shadow-blue-500/25 transition-all duration-300 transform hover:-translate-y-1">
+        <Link href="/#contact" className="inline-block bg-gray-900 hover:bg-blue-600 text-white font-medium px-10 py-4 rounded-2xl shadow-xl hover:shadow-blue-500/25 transition-all duration-300 transform hover:-translate-y-1">
           Schedule Corporate Consultation
-        </a>
+        </Link>        
       </section>
 
     </div>

@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Home, Thermometer, Volume2, ShieldCheck } from 'lucide-react';
 
@@ -92,9 +93,9 @@ export default function HomePage() {
       <section className="py-24 text-center max-w-4xl mx-auto px-4 border-t border-gray-200">
         <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">Ready to transform your home?</h2>
         <p className="text-gray-600 mb-10 text-lg">Speak with our residential design specialists to map out your perfect smart home ecosystem.</p>
-        <a href="/pages/#contact" className="inline-block bg-gray-900 hover:bg-emerald-600 text-white font-medium px-10 py-4 rounded-2xl shadow-xl hover:shadow-emerald-500/25 transition-all duration-300 transform hover:-translate-y-1">
+        <Link href="/#contact" className="inline-block bg-gray-900 hover:bg-emerald-600 text-white font-medium px-10 py-4 rounded-2xl shadow-xl hover:shadow-emerald-500/25 transition-all duration-300 transform hover:-translate-y-1">
           Request Residential Quote
-        </a>
+        </Link>
       </section>
 
     </div>

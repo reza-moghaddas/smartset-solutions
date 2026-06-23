@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Lock, Activity, HeartPulse, Laptop } from 'lucide-react';
 
@@ -92,9 +93,9 @@ export default function PeoplePage() {
       <section className="py-24 text-center max-w-4xl mx-auto px-4 border-t border-gray-200">
         <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">Invest in your personal tech ecosystem.</h2>
         <p className="text-gray-600 mb-10 text-lg">Contact our specialists to design a personalized framework for your daily life.</p>
-        <a href="/pages/#contact" className="inline-block bg-gray-900 hover:bg-purple-600 text-white font-medium px-10 py-4 rounded-2xl shadow-xl hover:shadow-purple-500/25 transition-all duration-300 transform hover:-translate-y-1">
+        <Link href="/#contact" className="inline-block bg-gray-900 hover:bg-purple-600 text-white font-medium px-10 py-4 rounded-2xl shadow-xl hover:shadow-purple-500/25 transition-all duration-300 transform hover:-translate-y-1">
           Explore Personal Solutions
-        </a>
+        </Link>
       </section>
 
     </div>
