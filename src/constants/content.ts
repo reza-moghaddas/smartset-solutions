@@ -1,3 +1,4 @@
+import { label } from 'framer-motion/client';
 import { Briefcase, Home, UserCheck } from 'lucide-react';
 
 //define a dynamic route prefix
@@ -8,6 +9,7 @@ export const NAV_LINKS = [
   { label: 'For Businesses', href: `${ROUTE_PREFIX}/business` },
   { label: 'For Homes', href: `${ROUTE_PREFIX}/homes` },
   { label: 'For People', href: `${ROUTE_PREFIX}/people` },
+  { label: 'Products', href: `${ROUTE_PREFIX}/products`},
   { label: 'Contact', href: '#contact' },
 ];
 
