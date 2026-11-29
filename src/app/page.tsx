@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
+import { ROUTE_PREFIX } from '@/constants/content';
 
 export default function RootPage() {
-  // Automatically redirect anyone who visits the root domain to your new prefix folder
-  redirect('/pages/homepage');
+  redirect(`${ROUTE_PREFIX}/homepage`);
 }

@@ -1,147 +1,323 @@
 'use client';
-import { motion } from 'framer-motion';
-import { Cpu, Shield, Thermometer, Fingerprint, ArrowRight } from 'lucide-react';
-import Link from 'next/link';
 
-const PRODUCTS = [
-  {
-    name: 'SmartSet Hub Pro',
-    category: 'Core Infrastructure',
-    description: 'The central nervous system for your environment. Connects up to 200 IoT devices with zero-latency edge computing and local processing.',
-    price: '$399',
-    image: 'https://images.unsplash.com/photo-1543512214-318c7553f230?auto=format&fit=crop&w=800&q=80',
-    icon: Cpu,
-  },
-  {
-    name: 'OmniCam 4K Matrix',
-    category: 'Surveillance',
-    description: 'Ultra-HD perimeter security with AI-driven object detection, night vision capabilities, and encrypted cloud backup.',
-    price: '$249',
-    image: 'https://images.unsplash.com/photo-1557324232-b8917d3c3dcb?auto=format&fit=crop&w=800&q=80',
-    icon: Shield,
-  },
-  {
-    name: 'ClimateNode Node',
-    category: 'Environment',
-    description: 'An adaptive smart thermostat that learns your thermal preferences and detects room occupancy to drastically reduce HVAC energy waste.',
-    price: '$199',
-    image: 'https://images.unsplash.com/photo-1567427018141-0584cfcbf1b8?auto=format&fit=crop&w=800&q=80',
-    icon: Thermometer,
-  },
-  {
-    name: 'SecureAccess Biometrics',
-    category: 'Access Control',
-    description: 'Military-grade smart lock featuring fingerprint recognition, dynamic PIN generation for guests, and remote mobile unlocking.',
-    price: '$299',
-    image: 'https://images.unsplash.com/photo-1555421689-491a97ff2040?auto=format&fit=crop&w=800&q=80',
-    icon: Fingerprint,
-  }
-];
+import { useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { ArrowRight, Check, Cpu, X } from 'lucide-react';
+import { HARDWARE_PRODUCTS, ROUTE_PREFIX, type HardwareProduct } from '@/constants/content';
 
 export default function ProductsPage() {
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [orderProduct, setOrderProduct] = useState<HardwareProduct | null>(null);
+  const [quantity, setQuantity] = useState<number>(1);
+  const [orderEmail, setOrderEmail] = useState<string>('');
+  const [orderName, setOrderName] = useState<string>('');
+  const [orderSubmitting, setOrderSubmitting] = useState<boolean>(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
+  const [orderSuccess, setOrderSuccess] = useState<string | null>(null);
+
+  const categories = ['All', 'Core Infrastructure', 'Surveillance', 'Environment', 'Access Control'];
+  const visibleProducts =
+    selectedCategory === 'All'
+      ? HARDWARE_PRODUCTS
+      : HARDWARE_PRODUCTS.filter((p) => p.category === selectedCategory);
+
+  const handleOrderSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!orderProduct) return;
+    setOrderError(null);
+    setOrderSuccess(null);
+
+    if (orderName.trim().length < 2) {
+      setOrderError('Please enter your name or company.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(orderEmail.trim())) {
+      setOrderError('Please enter a valid email address.');
+      return;
+    }
+
+    setOrderSubmitting(true);
+    try {
+      const res = await fetch('/api/consultations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: orderName.trim(),
+          email: orderEmail.trim(),
+          pillar: 'Smart for Business',
+          solutionFocus: `Hardware Order: ${orderProduct.name} (Qty ${quantity})`,
+          deliveryMode: 'Hybrid Deployment',
+          notes: `Hardware order request for ${quantity}x ${orderProduct.name} (${orderProduct.price} each, est. $${(
+            orderProduct.priceNum * quantity
+          ).toLocaleString()}).`,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setOrderError(data.error || 'Could not submit hardware order.');
+      } else {
+        setOrderSuccess(
+          `Order inquiry logged (${data.referenceId}) for ${quantity}x ${orderProduct.name}. Confirmation sent to ${orderEmail.trim()}.`
+        );
+      }
+    } catch {
+      setOrderError('Network error while submitting order inquiry.');
+    } finally {
+      setOrderSubmitting(false);
+    }
+  };
+
   return (
-    <div className="overflow-x-hidden bg-slate-50">
-      
-      {/* Products Hero Section */}
-      <section className="relative pt-24 pb-20 lg:pt-32 lg:pb-28 bg-white border-b border-gray-100 overflow-hidden">
-        {/* Subtle background abstract circle */}
-        <div className="absolute top-0 right-0 -translate-y-1/4 translate-x-1/4 w-[800px] h-[800px] bg-blue-50/50 rounded-full blur-3xl pointer-events-none" />
-        
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-          <motion.span 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="inline-block py-1.5 px-4 rounded-full text-sm font-semibold bg-gray-100 text-gray-700 border border-gray-200 mb-6"
+    <div className="bg-[#FAFAFA]">
+      <section className="bg-white border-b border-[#E5E7EB] py-16 lg:py-24">
+        <div className="max-w-[1280px] mx-auto px-6 md:px-10">
+          <p className="text-sm font-medium text-[#1A73E8] mb-3">Hardware &amp; Software</p>
+          <h1 className="font-display font-semibold tracking-tight text-[#111318] text-[clamp(2.25rem,4vw,3.75rem)] leading-[1.08] max-w-3xl">
+            Premium hardware engineered for smart environments
+          </h1>
+          <p className="mt-5 text-base md:text-lg text-[#4B5563] max-w-2xl leading-relaxed">
+            Explore our curated lineup of proprietary automation controllers, environmental sensors,
+            and biometric security endpoints built for zero-latency local integration.
+          </p>
+
+          <div
+            role="tablist"
+            aria-label="Filter hardware products by category"
+            className="mt-8 inline-flex items-center gap-1 p-1 bg-[#F3F4F6] rounded-lg overflow-x-auto max-w-full"
           >
-            Hardware & Software
-          </motion.span>
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-4xl md:text-6xl font-extrabold text-gray-900 tracking-tight mb-6"
-          >
-            Premium Hardware for <br /> <span className="text-blue-600">Smart Environments</span>
-          </motion.h1>
-          <motion.p 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-lg md:text-xl text-gray-500 max-w-2xl mx-auto leading-relaxed"
-          >
-            Explore our curated lineup of proprietary automation controllers, sensors, and security endpoints designed for flawless integration.
-          </motion.p>
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                role="tab"
+                type="button"
+                aria-selected={selectedCategory === cat}
+                onClick={() => setSelectedCategory(cat)}
+                className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  selectedCategory === cat
+                    ? 'bg-white text-[#111318] shadow-xs'
+                    : 'text-[#4B5563] hover:text-[#111318]'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Product Grid */}
-      <section className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid md:grid-cols-2 gap-10">
-          {PRODUCTS.map((product, index) => (
-            <motion.div 
-              key={index}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.1 }}
-              className="bg-white rounded-[2rem] border border-gray-100 shadow-xl shadow-gray-200/40 overflow-hidden group hover:-translate-y-1 transition-all duration-300 flex flex-col"
+      <section className="py-16 lg:py-20 border-b border-[#E5E7EB]">
+        <div className="max-w-[1280px] mx-auto px-6 md:px-10 grid grid-cols-1 md:grid-cols-2 gap-8">
+          {visibleProducts.map((product) => (
+            <article
+              key={product.id}
+              className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden flex flex-col justify-between"
             >
-              {/* Product Image */}
-              <div className="relative h-72 w-full overflow-hidden bg-gray-100">
-                <img 
-                  src={product.image} 
-                  alt={product.name} 
-                  className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
-                />
-                <div className="absolute top-6 left-6">
-                  <span className="bg-white/90 backdrop-blur-sm px-4 py-1.5 rounded-full text-xs font-bold text-gray-800 shadow-sm">
-                    {product.category}
-                  </span>
+              <div>
+                <div className="relative aspect-[16/10] w-full bg-[#EFEFEF] overflow-hidden">
+                  <Image
+                    src={product.image}
+                    alt={product.alt}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="p-6 md:p-8">
+                  <div className="flex items-center justify-between gap-4 text-xs text-[#6B7280]">
+                    <span>
+                      {product.category} · {product.availability}
+                    </span>
+                    <span className="font-mono text-base font-semibold text-[#1A73E8] tabular-nums">
+                      {product.price}
+                    </span>
+                  </div>
+
+                  <h2 className="mt-2 font-display text-2xl font-semibold text-[#111318]">
+                    {product.name}
+                  </h2>
+
+                  <p className="mt-2.5 text-sm md:text-base leading-relaxed text-[#4B5563]">
+                    {product.description}
+                  </p>
+
+                  <p className="mt-4 text-xs font-mono text-[#6B7280]">{product.specs}</p>
                 </div>
               </div>
 
-              {/* Product Details */}
-              <div className="p-8 flex flex-col flex-grow justify-between">
-                <div>
-                  <div className="flex justify-between items-start mb-4">
-                    <h3 className="text-2xl font-bold text-gray-900">{product.name}</h3>
-                    <span className="text-xl font-extrabold text-blue-600">{product.price}</span>
-                  </div>
-                  <p className="text-gray-600 leading-relaxed mb-8">
-                    {product.description}
-                  </p>
-                </div>
-                
-                <div className="flex items-center justify-between border-t border-gray-50 pt-6 mt-auto">
-                  <div className="flex items-center text-gray-500 text-sm font-medium gap-2">
-                    <product.icon className="w-5 h-5 text-gray-400" />
-                    <span>In Stock</span>
-                  </div>
-                  <button className="flex items-center text-blue-600 font-semibold hover:text-blue-800 transition-colors group/btn">
-                    Order Now 
-                    <ArrowRight className="w-4 h-4 ml-2 transform group-hover/btn:translate-x-1 transition-transform" />
-                  </button>
-                </div>
+              <div className="px-6 md:px-8 py-4 border-t border-[#E5E7EB] bg-[#FAFAFA] flex items-center justify-between gap-4">
+                <span className="inline-flex items-center gap-2 text-xs font-medium text-[#4B5563]">
+                  <Cpu className="w-4 h-4 text-[#1A73E8]" />
+                  <span>Ships pre-configured or standalone</span>
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOrderProduct(product);
+                    setQuantity(1);
+                    setOrderError(null);
+                    setOrderSuccess(null);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#111318] hover:bg-[#1A73E8] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <span>Order Now</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
               </div>
-            </motion.div>
+            </article>
           ))}
         </div>
       </section>
 
-      {/* Enterprise Volume Section */}
-      <section className="py-20 mb-10 mx-4 sm:mx-6 lg:mx-auto max-w-7xl bg-gray-950 rounded-[3rem] text-center px-4 shadow-2xl relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 to-purple-900/20" />
-        <div className="relative z-10 max-w-3xl mx-auto">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">Need hardware at scale?</h2>
-          <p className="text-gray-400 mb-10 text-lg">
-            We offer volume discounts and custom hardware flashing for enterprise campuses, real estate developments, and corporate fleets.
-          </p>
-          <Link href="/#contact" className="inline-block bg-blue-600 hover:bg-blue-500 text-white font-medium px-10 py-4 rounded-2xl transition-all duration-300">
-            Contact Enterprise Sales
+      <section className="py-16 lg:py-20 bg-[#111318] text-white">
+        <div className="max-w-[1280px] mx-auto px-6 md:px-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div className="max-w-2xl">
+            <p className="text-sm font-medium text-[#60A5FA] mb-2">Enterprise Volume</p>
+            <h2 className="font-display text-3xl md:text-4xl font-semibold tracking-tight">
+              Need hardware deployed at scale?
+            </h2>
+            <p className="mt-3 text-base text-[#D1D5DB]">
+              We offer volume pricing and custom pre-flashed firmware provisioning for enterprise
+              campuses, real estate developments, and corporate fleets.
+            </p>
+          </div>
+          <Link
+            href={`${ROUTE_PREFIX}/homepage#contact`}
+            className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-medium text-white bg-[#1A73E8] hover:bg-[#1557B0] rounded-lg transition-colors whitespace-nowrap shrink-0 self-start lg:self-auto"
+          >
+            <span>Contact Enterprise Sales</span>
+            <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </section>
 
+      {orderProduct && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-[2px]"
+          onClick={() => setOrderProduct(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="hardware-order-title"
+        >
+          <div
+            className="w-full max-w-md bg-white h-full overflow-y-auto border-l border-[#E5E7EB] p-6 md:p-8 flex flex-col justify-between"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div>
+              <div className="flex items-start justify-between gap-4 pb-5 border-b border-[#E5E7EB]">
+                <div>
+                  <p className="text-xs text-[#6B7280]">{orderProduct.category}</p>
+                  <h3
+                    id="hardware-order-title"
+                    className="mt-1 font-display text-xl font-semibold text-[#111318]"
+                  >
+                    Order {orderProduct.name}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOrderProduct(null)}
+                  aria-label="Close hardware order drawer"
+                  className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="mt-5 p-4 rounded-xl bg-[#FAFAFA] border border-[#E5E7EB] flex items-center justify-between">
+                <div>
+                  <div className="text-sm font-medium text-[#111318]">{orderProduct.name}</div>
+                  <div className="text-xs text-[#6B7280] mt-0.5">{orderProduct.specs}</div>
+                </div>
+                <div className="font-mono text-base font-semibold text-[#1A73E8] tabular-nums">
+                  {orderProduct.price}
+                </div>
+              </div>
+
+              <form onSubmit={handleOrderSubmit} noValidate className="mt-6 space-y-4">
+                <div>
+                  <label htmlFor="order-qty" className="block text-xs font-medium text-[#111318] mb-1.5">
+                    Quantity
+                  </label>
+                  <input
+                    id="order-qty"
+                    type="number"
+                    min={1}
+                    max={500}
+                    value={quantity}
+                    onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
+                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#D1D5DB] bg-[#FAFAFA] text-[#111318] font-mono tabular-nums"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="order-name" className="block text-xs font-medium text-[#111318] mb-1.5">
+                    Name or Organization
+                  </label>
+                  <input
+                    id="order-name"
+                    type="text"
+                    value={orderName}
+                    onChange={(e) => setOrderName(e.target.value)}
+                    placeholder="Alex Mercer / Northstar Labs"
+                    required
+                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#D1D5DB] bg-[#FAFAFA] text-[#111318]"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="order-email" className="block text-xs font-medium text-[#111318] mb-1.5">
+                    Confirmation Email
+                  </label>
+                  <input
+                    id="order-email"
+                    type="email"
+                    value={orderEmail}
+                    onChange={(e) => setOrderEmail(e.target.value)}
+                    placeholder="name@organization.com"
+                    required
+                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#D1D5DB] bg-[#FAFAFA] text-[#111318]"
+                  />
+                </div>
+
+                <div className="pt-2 flex items-center justify-between text-sm font-medium text-[#111318]">
+                  <span>Estimated Subtotal</span>
+                  <span className="font-mono text-base tabular-nums">
+                    ${(orderProduct.priceNum * quantity).toLocaleString()}
+                  </span>
+                </div>
+
+                {orderError && (
+                  <p role="alert" className="text-xs font-medium text-[#B91C1C]">
+                    {orderError}
+                  </p>
+                )}
+
+                {orderSuccess && (
+                  <div className="p-3.5 rounded-lg bg-[#F0FDF4] border border-[#BBF7D0] text-xs text-[#15803D] flex items-start gap-2">
+                    <Check className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{orderSuccess}</span>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={orderSubmitting}
+                  className="w-full py-3 px-4 text-sm font-medium text-white bg-[#1A73E8] hover:bg-[#1557B0] disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
+                >
+                  {orderSubmitting ? 'Submitting Order Request...' : 'Submit Hardware Order Request'}
+                </button>
+              </form>
+            </div>
+
+            <p className="mt-6 pt-4 border-t border-[#E5E7EB] text-xs text-[#6B7280]">
+              Need immediate enterprise fulfillment? Call{' '}
+              <span className="font-mono text-[#111318]">+1 (604) 721-7497</span>.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

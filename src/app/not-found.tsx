@@ -1,19 +1,35 @@
-import { AlertCircle, Link } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import { ROUTE_PREFIX } from '@/constants/content';
 
 export default function NotFound() {
   return (
-    <div className="min-h-[70vh] flex flex-col items-center justify-center bg-slate-50 px-4">
-      <div className="w-24 h-24 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mb-8 shadow-sm border border-blue-200">
-        <AlertCircle className="w-12 h-12" strokeWidth={1.5} />
+    <section className="bg-[#FAFAFA] py-24 lg:py-32">
+      <div className="max-w-[1280px] mx-auto px-6 md:px-10 max-w-2xl">
+        <p className="font-mono text-sm font-medium text-[#1A73E8] mb-3 tabular-nums">404</p>
+        <h1 className="font-display text-3xl md:text-5xl font-semibold tracking-tight text-[#111318]">
+          Page not found
+        </h1>
+        <p className="mt-4 text-base text-[#4B5563] leading-relaxed">
+          The requested automation route could not be located. Return to the main Smart Set
+          Solutions overview or browse our hardware lineup.
+        </p>
+        <div className="mt-8 flex flex-wrap items-center gap-4">
+          <Link
+            href={`${ROUTE_PREFIX}/homepage`}
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#1A73E8] hover:bg-[#1557B0] rounded-lg transition-colors"
+          >
+            <span>Return Home</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+          <Link
+            href={`${ROUTE_PREFIX}/products`}
+            className="text-sm font-medium text-[#111318] hover:text-[#1A73E8] transition-colors"
+          >
+            Browse Hardware Lineup
+          </Link>
+        </div>
       </div>
-      <h1 className="text-6xl font-extrabold text-gray-900 mb-4 tracking-tight">404</h1>
-      <h2 className="text-3xl font-bold text-gray-800 mb-6">Page Not Found</h2>
-      <p className="text-gray-500 mb-10 max-w-md text-center text-lg leading-relaxed">
-        The smart solution you are looking for does not seem to exist, or it might have been moved.
-      </p>       
-      <a href="/pages/homepage" className="inline-block bg-gray-900 hover:bg-purple-600 text-white font-medium px-10 py-4 rounded-2xl shadow-xl hover:shadow-purple-500/25 transition-all duration-300 transform hover:-translate-y-1">
-          Return to Homepage
-      </a>
-    </div>
+    </section>
   );
 }
